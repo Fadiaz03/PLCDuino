@@ -1,23 +1,26 @@
 import { useNavigate } from "react-router-dom";
 import { useProject } from "@/store/ProjectContext";
+import { useEffect, useRef } from "react";
 import { Plus, Upload, Trash2, FolderOpen, Cpu } from "lucide-react";
 import { toast } from "sonner";
 
 export default function WelcomePage() {
   const navigate = useNavigate();
   const { state, dispatch } = useProject();
-  const { projects } = state;
+  const { projects, currentProject } = state;
+  const pendingNavRef = useRef(false);
+
+  // Navigate to editor when currentProject is set after creation
+  useEffect(() => {
+    if (pendingNavRef.current && currentProject) {
+      pendingNavRef.current = false;
+      navigate(`/editor/${currentProject.id}`);
+    }
+  }, [currentProject, navigate]);
 
   const handleNewProject = () => {
+    pendingNavRef.current = true;
     dispatch({ type: "CREATE_PROJECT", payload: "Untitled Project" });
-    const latest = [...state.projects].pop();
-    // We need the newly created project - it'll be the last one after dispatch
-    // Use a timeout to navigate after state updates
-    setTimeout(() => {
-      const stored = JSON.parse(localStorage.getItem("plcduino_projects") || "[]");
-      const newest = stored[stored.length - 1];
-      if (newest) navigate(`/editor/${newest.id}`);
-    }, 50);
   };
 
   const handleOpenProject = (id) => {
@@ -45,11 +48,7 @@ export default function WelcomePage() {
           if (!proj.rungs) throw new Error("Invalid project file");
           dispatch({ type: "IMPORT_PROJECT", payload: proj });
           toast.success(`Imported: ${proj.name}`);
-          setTimeout(() => {
-            const stored = JSON.parse(localStorage.getItem("plcduino_projects") || "[]");
-            const newest = stored[stored.length - 1];
-            if (newest) navigate(`/editor/${newest.id}`);
-          }, 50);
+          pendingNavRef.current = true;
         } catch {
           toast.error("Invalid project file");
         }

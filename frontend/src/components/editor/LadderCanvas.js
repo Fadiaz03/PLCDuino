@@ -38,6 +38,8 @@ export const LadderCanvas = ({ rungPower = {} }) => {
 
   const handleCellClick = useCallback(
     (rungId, col, row) => {
+      dispatch({ type: "SELECT_RUNG", payload: rungId });
+
       if (!selectedTool) {
         // Check if there's an element at this position to select
         const rung = rungs.find((r) => r.id === rungId);
@@ -45,26 +47,31 @@ export const LadderCanvas = ({ rungPower = {} }) => {
         const el = rung?.cells?.[key];
         if (el) {
           dispatch({ type: "SELECT_ELEMENT", payload: el.id });
-          dispatch({ type: "SELECT_RUNG", payload: rungId });
         } else {
           dispatch({ type: "SELECT_ELEMENT", payload: null });
-          dispatch({ type: "SELECT_RUNG", payload: rungId });
         }
         return;
       }
 
-      // Place element
+      // Place element - enforce placement rules
       const isOutput = ["COIL", "SET", "RESET", "KEEP", "TIMER", "COUNTER"].includes(selectedTool);
       const outputCol = CONFIG.NUM_COLS - 1;
 
       if (isOutput && col !== outputCol) return;
       if (!isOutput && col === outputCol) return;
 
+      // Check if cell is already occupied
+      const rung = rungs.find((r) => r.id === rungId);
+      const key = `${row}-${col}`;
+      if (rung?.cells?.[key]) {
+        // Replace existing element
+        dispatch({ type: "REMOVE_ELEMENT", payload: { rungId, cellKey: key } });
+      }
+
       dispatch({
         type: "PLACE_ELEMENT",
         payload: { rungId, col, row, type: selectedTool },
       });
-      dispatch({ type: "SELECT_RUNG", payload: rungId });
     },
     [selectedTool, rungs, dispatch]
   );
@@ -81,6 +88,7 @@ export const LadderCanvas = ({ rungPower = {} }) => {
       className="editor-canvas ladder-canvas-container"
       ref={containerRef}
       onWheel={handleWheel}
+      style={{ cursor: selectedTool ? "crosshair" : "default" }}
       data-testid="ladder-canvas"
     >
       <svg

@@ -24,10 +24,13 @@ export default function EditorPage() {
 
   // Redirect if no project found
   useEffect(() => {
-    if (!currentProject && state.projects.length > 0) {
-      const proj = state.projects.find((p) => p.id === projectId);
-      if (!proj) navigate("/");
-    }
+    const timer = setTimeout(() => {
+      if (!currentProject) {
+        const proj = state.projects.find((p) => p.id === projectId);
+        if (!proj) navigate("/");
+      }
+    }, 500);
+    return () => clearTimeout(timer);
   }, [currentProject, projectId, state.projects, navigate]);
 
   // Simulation loop

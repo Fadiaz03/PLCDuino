@@ -1,0 +1,101 @@
+# PLCDuino - Product Requirements Document
+
+## Original Problem Statement
+Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target users: vocational/engineering students, teachers, PLC beginners, Arduino learners. The goal is to help learn PLC logic using affordable Arduino boards instead of expensive industrial PLC hardware.
+
+## Architecture
+- **Frontend-only** React application (no backend API usage)
+- **State Management**: React Context + useReducer (ProjectContext.js)
+- **Persistence**: localStorage auto-save + JSON import/export
+- **Ladder Rendering**: SVG-based canvas with proper electrical symbols
+- **Simulation Engine**: Pure JS ladder logic evaluator (simulationEngine.js)
+- **Code Generation**: Template-based Arduino C++ code generator (codeGenerator.js)
+
+## User Personas
+1. **Vocational Student**: Learning PLC basics, needs visual feedback
+2. **Engineering Student**: Understanding ladder logic theory with hands-on practice
+3. **Teacher/Instructor**: Demonstrating PLC concepts in classroom
+4. **PLC Beginner**: Transitioning from theory to practice
+5. **Arduino Learner**: Extending Arduino knowledge with PLC concepts
+
+## Core Requirements
+- Desktop-style web app with industrial engineering feel
+- Central SVG ladder editor with L+/L- power rails
+- Click-to-place interaction model (select tool → click cell)
+- Real ladder logic simulation (not mock)
+- Direct address entry on elements (X0, Y0, M0, T0, C0)
+- Support for NO, NC, COIL, SET, RESET, KEEP, TIMER, COUNTER
+- Parallel branch support within rungs
+- Arduino C++ code preview
+- Project save/load via localStorage + JSON export/import
+
+## What's Been Implemented (2026-03-19)
+### Core Features
+- [x] Welcome/Dashboard page with project list, create, import/export
+- [x] Full editor workspace with Holy Grail layout
+- [x] Top toolbar with file ops, rung ops, simulation controls
+- [x] Left sidebar: Project Explorer + Instruction Toolbox
+- [x] Central SVG Ladder Canvas with L+/L- rails
+- [x] Right sidebar: Property Inspector (address, label, params)
+- [x] Bottom panel: Console, Simulator, Code Preview, Errors tabs
+- [x] All 8 instruction types (NO, NC, COIL, SET, RESET, KEEP, TIMER, COUNTER)
+- [x] Real ladder logic simulation engine
+- [x] Virtual input toggles (X0-X7) and output indicators (Y0-Y3)
+- [x] M/T/C state monitoring in simulator
+- [x] Green highlighting for energized elements during simulation
+- [x] Arduino C++ code preview generation
+- [x] Address validation
+- [x] Rung validation (warnings for incomplete rungs)
+- [x] Parallel branch support (vertical connectors)
+- [x] Rung operations: add, delete, move up/down
+- [x] Keyboard shortcuts (Delete to remove, Escape to deselect)
+- [x] Zoom support (Ctrl+scroll)
+- [x] localStorage persistence with auto-save
+- [x] JSON project import/export
+
+### Technical Stack
+- React 19 + React Router
+- Tailwind CSS + Shadcn UI components
+- SVG for ladder diagram rendering
+- Barlow (headings) + Inter (body) + JetBrains Mono (code/addresses)
+- Light industrial desktop theme
+
+## Prioritized Backlog
+
+### P0 - Critical
+- (none - all P0 features implemented)
+
+### P1 - Important
+- Undo/redo support
+- Drag-and-drop element reordering within rungs
+- Multiple branch support per rung (nested branches)
+- Copy/paste rungs and elements
+- Project rename inline
+
+### P2 - Nice to Have
+- Full compilable Arduino code generation
+- Serial monitor simulation
+- Analog input/output support (A0-A5)
+- Data register (D) operations
+- More timer types (TOF, TP)
+- Print/PDF export of ladder diagrams
+- Dark mode option
+- Zoom to fit / reset zoom
+- Element drag to move position
+- Rung cross-reference view
+
+### P3 - Future
+- Arduino flashing pipeline (Web Serial API)
+- Cloud sync / backend persistence
+- Collaboration features
+- Custom function blocks
+- Advanced arithmetic instructions
+- Multiple program pages/sections
+- Online documentation/tutorials integration
+
+## Next Tasks
+1. Implement undo/redo for editor actions
+2. Add copy/paste for elements and rungs
+3. Improve code generator for full compilability
+4. Add more timer types (TOF, TP)
+5. Add data register operations

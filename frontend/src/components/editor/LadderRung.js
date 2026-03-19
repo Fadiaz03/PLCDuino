@@ -143,21 +143,34 @@ export const LadderRung = ({
               />
             ) : (
               /* Empty cell - clickable area */
-              <rect
-                x={cx - COL_WIDTH / 2 + 5}
-                y={cy - 15}
-                width={COL_WIDTH - 10}
-                height={30}
-                fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.05)" : "transparent"}
-                stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.2)" : "transparent"}
-                strokeWidth="1"
-                strokeDasharray={selectedTool && canPlace ? "3 2" : "none"}
-                rx="2"
-                className="ladder-cell-hover"
-                style={{ cursor: selectedTool && canPlace ? "crosshair" : "default" }}
-                onClick={() => canPlace && onCellClick(rung.id, col, 0)}
-                data-testid={`cell-${rung.number}-0-${col}`}
-              />
+              <g>
+                <rect
+                  x={cx - COL_WIDTH / 2 + 2}
+                  y={cy - 20}
+                  width={COL_WIDTH - 4}
+                  height={40}
+                  fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.06)" : "transparent"}
+                  stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.25)" : "transparent"}
+                  strokeWidth="1"
+                  strokeDasharray={selectedTool && canPlace ? "4 3" : "none"}
+                  rx="2"
+                  style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
+                  onClick={() => onCellClick(rung.id, col, 0)}
+                  data-testid={`cell-${rung.number}-0-${col}`}
+                />
+                {selectedTool && canPlace && (
+                  <text
+                    x={cx}
+                    y={cy + 3}
+                    textAnchor="middle"
+                    fontSize="16"
+                    fill="rgba(37, 99, 235, 0.3)"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    +
+                  </text>
+                )}
+              </g>
             )}
           </g>
         );
@@ -193,21 +206,34 @@ export const LadderRung = ({
                   testId={`cell-${rung.number}-${branch.branchRow}-${col}`}
                 />
               ) : (
-                <rect
-                  x={cx - COL_WIDTH / 2 + 5}
-                  y={cy - 15}
-                  width={COL_WIDTH - 10}
-                  height={30}
-                  fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.05)" : "transparent"}
-                  stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.2)" : "transparent"}
-                  strokeWidth="1"
-                  strokeDasharray={selectedTool && canPlace ? "3 2" : "none"}
-                  rx="2"
-                  className="ladder-cell-hover"
-                  style={{ cursor: selectedTool && canPlace ? "crosshair" : "default" }}
-                  onClick={() => canPlace && onCellClick(rung.id, col, branch.branchRow)}
-                  data-testid={`cell-${rung.number}-${branch.branchRow}-${col}`}
-                />
+                <g>
+                  <rect
+                    x={cx - COL_WIDTH / 2 + 2}
+                    y={cy - 20}
+                    width={COL_WIDTH - 4}
+                    height={40}
+                    fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.06)" : "transparent"}
+                    stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.25)" : "transparent"}
+                    strokeWidth="1"
+                    strokeDasharray={selectedTool && canPlace ? "4 3" : "none"}
+                    rx="2"
+                    style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
+                    onClick={() => onCellClick(rung.id, col, branch.branchRow)}
+                    data-testid={`cell-${rung.number}-${branch.branchRow}-${col}`}
+                  />
+                  {selectedTool && canPlace && (
+                    <text
+                      x={cx}
+                      y={cy + 3}
+                      textAnchor="middle"
+                      fontSize="16"
+                      fill="rgba(37, 99, 235, 0.3)"
+                      style={{ pointerEvents: "none" }}
+                    >
+                      +
+                    </text>
+                  )}
+                </g>
               )}
             </g>
           );
