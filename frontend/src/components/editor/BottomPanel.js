@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useProject } from "@/store/ProjectContext";
 import { generateCode } from "@/lib/codeGenerator";
 import { validateProject } from "@/lib/validation";
@@ -16,10 +16,15 @@ const TABS = [
 export const BottomPanel = () => {
   const [activeTab, setActiveTab] = useState("console");
   const { state, dispatch } = useProject();
-  const { currentProject, consoleMessages } = state;
+  const { currentProject, consoleMessages, simMode } = state;
 
   const code = useMemo(() => generateCode(currentProject), [currentProject]);
   const validation = useMemo(() => validateProject(currentProject), [currentProject]);
+
+  // Auto-switch to simulator tab when simulation starts
+  useEffect(() => {
+    if (simMode === "running" || simMode === "paused") setActiveTab("simulator");
+  }, [simMode]);
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(code);

@@ -181,7 +181,7 @@ export function runScan(rungs, simState, prevPower = {}) {
 }
 
 export function collectAddresses(rungs) {
-  const addresses = { inputs: new Set(), outputs: new Set(), memory: new Set(), timers: new Set(), counters: new Set() };
+  const addresses = { inputs: new Set(), outputs: new Set(), memory: new Set(), timers: new Set(), counters: new Set(), analogs: new Set(), registers: new Set() };
   for (const rung of rungs) {
     if (!rung.cells) continue;
     for (const el of Object.values(rung.cells)) {
@@ -190,16 +190,20 @@ export function collectAddresses(rungs) {
       const prefix = addr.charAt(0).toUpperCase();
       if (prefix === "X") addresses.inputs.add(addr);
       else if (prefix === "Y") addresses.outputs.add(addr);
+      else if (prefix === "A") addresses.analogs.add(addr);
       else if (prefix === "M") addresses.memory.add(addr);
       else if (prefix === "T") addresses.timers.add(addr);
       else if (prefix === "C") addresses.counters.add(addr);
+      else if (prefix === "D") addresses.registers.add(addr);
     }
   }
   return {
     inputs: [...addresses.inputs].sort(),
     outputs: [...addresses.outputs].sort(),
+    analogs: [...addresses.analogs].sort(),
     memory: [...addresses.memory].sort(),
     timers: [...addresses.timers].sort(),
     counters: [...addresses.counters].sort(),
+    registers: [...addresses.registers].sort(),
   };
 }

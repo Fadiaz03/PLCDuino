@@ -130,12 +130,14 @@ const initialState = {
   simState: {
     inputs: {},
     outputs: {},
+    analogs: {},
     memory: {},
     timers: {},
     counters: {},
     registers: {},
   },
   prevSimPower: {},
+  scanCount: 0,
   errors: [],
   consoleMessages: [
     { type: "info", text: "PLCDuino ready.", time: Date.now() },
@@ -322,7 +324,7 @@ function reducer(state, action) {
       return { ...state, simMode: action.payload };
 
     case "SET_SIM_STATE":
-      return { ...state, simState: action.payload };
+      return { ...state, simState: action.payload, scanCount: state.scanCount + 1 };
 
     case "SET_PREV_SIM_POWER":
       return { ...state, prevSimPower: action.payload };
@@ -332,6 +334,18 @@ function reducer(state, action) {
       const inputs = { ...state.simState.inputs };
       inputs[addr] = !inputs[addr];
       return { ...state, simState: { ...state.simState, inputs } };
+    }
+
+    case "SET_ANALOG_INPUT": {
+      const { address, value } = action.payload;
+      const analogs = { ...state.simState.analogs, [address]: value };
+      return { ...state, simState: { ...state.simState, analogs } };
+    }
+
+    case "SET_REGISTER": {
+      const { address: regAddr, value: regVal } = action.payload;
+      const registers = { ...state.simState.registers, [regAddr]: regVal };
+      return { ...state, simState: { ...state.simState, registers } };
     }
 
     case "SET_ERRORS":
@@ -385,10 +399,10 @@ export function ProjectProvider({ children }) {
     }
     dispatch({
       type: "SET_SIM_STATE",
-      payload: { inputs: {}, outputs: {}, memory: {}, timers: {}, counters: {}, registers: {} },
+      payload: { inputs: {}, outputs: {}, analogs: {}, memory: {}, timers: {}, counters: {}, registers: {} },
     });
     dispatch({ type: "SET_PREV_SIM_POWER", payload: {} });
-    dispatch({ type: "ADD_CONSOLE_MSG", payload: { type: "info", text: "Simulation stopped." } });
+    dispatch({ type: "ADD_CONSOLE_MSG", payload: { type: "info", text: "Simulation stopped. Scan count reset." } });
   }, []);
 
   const pauseSimulation = useCallback(() => {
