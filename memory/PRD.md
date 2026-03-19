@@ -53,6 +53,23 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - [x] localStorage persistence with auto-save
 - [x] JSON project import/export
 
+### Persistence Phase (2026-03-19)
+- [x] Project schema v2 with schemaVersion, boardTarget, savedAt metadata
+- [x] Schema validation for imported JSON files (errors + warnings)
+- [x] Auto-migration from v1 (no schemaVersion) to v2 on load
+- [x] Clean persistence adapter (persistence.js) isolating localStorage
+- [x] isDirty tracking — explicit save model with auto-save safety net
+- [x] Save button (Ctrl+S) — updates savedAt, clears dirty flag
+- [x] Save As dialog (Ctrl+Shift+S) — creates independent copy
+- [x] Project Settings dialog — name, description, board target (Uno/Mega/Nano/Leonardo)
+- [x] Save status indicator (green SAVED / orange pulsing UNSAVED)
+- [x] Unsaved changes guard (beforeunload warning on browser close)
+- [x] Recent Projects strip on Welcome page with board badges
+- [x] Storage usage indicator (KB used)
+- [x] Export produces schema-clean .plcduino.json files
+- [x] Import validates schema before accepting, shows error banner for invalid files
+- [x] toExportJSON() strips internal IDs for clean export
+
 ### Technical Stack
 - React 19 + React Router
 - Tailwind CSS + Shadcn UI components
@@ -70,7 +87,6 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - Drag-and-drop element reordering within rungs
 - Multiple branch support per rung (nested branches)
 - Copy/paste rungs and elements
-- Project rename inline
 
 ### P2 - Nice to Have
 - Full compilable Arduino code generation
