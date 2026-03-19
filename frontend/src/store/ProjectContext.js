@@ -1,4 +1,21 @@
-import { createContext, useContext, useReducer, useCallback, useEffect, useRef } from "react";
+import React, { createContext, useContext, useReducer, useCallback, useEffect, useRef } from "react";
+import {
+  CURRENT_SCHEMA_VERSION,
+  BOARD_TARGETS,
+  createProjectShell,
+  migrateProject,
+  validateProjectSchema,
+  toExportJSON,
+} from "@/lib/projectSchema";
+import {
+  loadAllProjects,
+  saveAllProjects,
+  loadCurrentId,
+  saveCurrentId,
+  addRecentProject,
+  removeRecentProject,
+  getRecentProjects,
+} from "@/lib/persistence";
 
 const ProjectContext = createContext(null);
 
@@ -25,49 +42,6 @@ function createDefaultRung(number) {
     cells: {},
     numBranches: 0,
     branchConnections: [],
-  };
-}
-
-function createDefaultProject(name = "New Project") {
-  // Seed with example rungs so the editor never starts empty.
-  // Rung 0: X0 AND X1 → Y0  (series AND logic)
-  const rung0 = createDefaultRung(0);
-  rung0.comment = "Start button AND safety";
-  rung0.cells = {
-    "0-0": createElement("NO", "X0", 0, 0),
-    "0-1": createElement("NO", "X1", 1, 0),
-    "0-6": createElement("COIL", "Y0", 6, 0),
-  };
-
-  // Rung 1: X2 → Y1 with parallel branch X3 (OR logic)
-  const rung1 = createDefaultRung(1);
-  rung1.comment = "Motor control OR";
-  rung1.numBranches = 1;
-  rung1.branchConnections = [{ startCol: 0, endCol: 1, branchRow: 1 }];
-  rung1.cells = {
-    "0-0": createElement("NO", "X2", 0, 0),
-    "0-6": createElement("COIL", "Y1", 6, 0),
-    "1-0": createElement("NO", "X3", 0, 1),
-  };
-
-  // Rung 2: NC X0 → SET M0 (latch example)
-  const rung2 = createDefaultRung(2);
-  rung2.comment = "E-stop latch";
-  rung2.cells = {
-    "0-0": createElement("NC", "X0", 0, 0),
-    "0-6": createElement("SET", "M0", 6, 0),
-  };
-
-  // Rung 3: empty — ready for editing
-  const rung3 = createDefaultRung(3);
-
-  return {
-    id: genId(),
-    name,
-    description: "",
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-    rungs: [rung0, rung1, rung2, rung3],
   };
 }
 
@@ -98,31 +72,50 @@ function getDefaultAddress(type) {
   return map[type] || "X0";
 }
 
-const STORAGE_KEY = "plcduino_projects";
-const CURRENT_KEY = "plcduino_current";
+function createDefaultProject(name = "New Project", boardTarget = "uno") {
+  const shell = createProjectShell(name, boardTarget);
 
-function loadProjects() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
+  // Seed with example rungs so the editor never starts empty.
+  const rung0 = createDefaultRung(0);
+  rung0.comment = "Start button AND safety";
+  rung0.cells = {
+    "0-0": createElement("NO", "X0", 0, 0),
+    "0-1": createElement("NO", "X1", 1, 0),
+    "0-6": createElement("COIL", "Y0", 6, 0),
+  };
+
+  const rung1 = createDefaultRung(1);
+  rung1.comment = "Motor control OR";
+  rung1.numBranches = 1;
+  rung1.branchConnections = [{ startCol: 0, endCol: 1, branchRow: 1 }];
+  rung1.cells = {
+    "0-0": createElement("NO", "X2", 0, 0),
+    "0-6": createElement("COIL", "Y1", 6, 0),
+    "1-0": createElement("NO", "X3", 0, 1),
+  };
+
+  const rung2 = createDefaultRung(2);
+  rung2.comment = "E-stop latch";
+  rung2.cells = {
+    "0-0": createElement("NC", "X0", 0, 0),
+    "0-6": createElement("SET", "M0", 6, 0),
+  };
+
+  const rung3 = createDefaultRung(3);
+
+  shell.rungs = [rung0, rung1, rung2, rung3];
+  shell.savedAt = Date.now(); // newly created = saved
+  return shell;
 }
 
-function saveProjects(projects) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-}
-
-function loadCurrentId() {
-  return localStorage.getItem(CURRENT_KEY) || null;
-}
-
-function saveCurrentId(id) {
-  if (id) localStorage.setItem(CURRENT_KEY, id);
-}
+// ═══════════════════════════════════════
+// State
+// ═══════════════════════════════════════
 
 const initialState = {
-  projects: loadProjects(),
+  projects: loadAllProjects(),
   currentProject: null,
+  isDirty: false,
   selectedTool: null,
   selectedElementId: null,
   selectedRungId: null,
@@ -144,25 +137,47 @@ const initialState = {
   ],
 };
 
+// ═══════════════════════════════════════
+// Helpers for reducer
+// ═══════════════════════════════════════
+
+/** Persist project list and return new projects array + updated currentProject */
+function persistAndReturn(state, updated) {
+  const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
+  saveAllProjects(projects);
+  return { projects, currentProject: updated };
+}
+
+// ═══════════════════════════════════════
+// Reducer
+// ═══════════════════════════════════════
+
 function reducer(state, action) {
   switch (action.type) {
+
+    // ── Project CRUD ──
+
     case "SET_PROJECTS":
       return { ...state, projects: action.payload };
 
     case "CREATE_PROJECT": {
-      const proj = createDefaultProject(action.payload || "New Project");
+      const { name, boardTarget } = action.payload || {};
+      const proj = createDefaultProject(name || "New Project", boardTarget || "uno");
       const projects = [...state.projects, proj];
-      saveProjects(projects);
-      return { ...state, projects, currentProject: proj };
+      saveAllProjects(projects);
+      addRecentProject(proj);
+      return { ...state, projects, currentProject: proj, isDirty: false };
     }
 
     case "OPEN_PROJECT": {
       const proj = state.projects.find((p) => p.id === action.payload);
       if (!proj) return state;
       saveCurrentId(proj.id);
+      addRecentProject(proj);
       return {
         ...state,
         currentProject: { ...proj },
+        isDirty: false,
         selectedElementId: null,
         selectedRungId: null,
         simMode: "stopped",
@@ -172,25 +187,68 @@ function reducer(state, action) {
 
     case "DELETE_PROJECT": {
       const projects = state.projects.filter((p) => p.id !== action.payload);
-      saveProjects(projects);
+      saveAllProjects(projects);
+      removeRecentProject(action.payload);
       const cp = state.currentProject?.id === action.payload ? null : state.currentProject;
-      return { ...state, projects, currentProject: cp };
+      return { ...state, projects, currentProject: cp, isDirty: cp ? state.isDirty : false };
+    }
+
+    // ── Explicit Save ──
+
+    case "SAVE_PROJECT": {
+      if (!state.currentProject) return state;
+      const now = Date.now();
+      const updated = { ...state.currentProject, savedAt: now, updatedAt: now };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      addRecentProject(currentProject);
+      return { ...state, projects, currentProject, isDirty: false };
+    }
+
+    case "SAVE_PROJECT_AS": {
+      if (!state.currentProject) return state;
+      const { name, description } = action.payload || {};
+      const now = Date.now();
+      const newProj = {
+        ...state.currentProject,
+        id: genId(),
+        name: name || state.currentProject.name + " (Copy)",
+        description: description ?? state.currentProject.description,
+        createdAt: now,
+        updatedAt: now,
+        savedAt: now,
+      };
+      const projects = [...state.projects, newProj];
+      saveAllProjects(projects);
+      saveCurrentId(newProj.id);
+      addRecentProject(newProj);
+      return { ...state, projects, currentProject: newProj, isDirty: false };
+    }
+
+    // ── Project Metadata ──
+
+    case "UPDATE_PROJECT_META": {
+      if (!state.currentProject) return state;
+      const changes = action.payload || {};
+      const updated = { ...state.currentProject, ...changes, updatedAt: Date.now() };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      addRecentProject(currentProject);
+      return { ...state, projects, currentProject, isDirty: true };
     }
 
     case "UPDATE_PROJECT": {
       if (!state.currentProject) return state;
       const updated = { ...state.currentProject, ...action.payload, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
+
+    // ── Rungs ──
 
     case "SET_RUNGS": {
       if (!state.currentProject) return state;
       const updated = { ...state.currentProject, rungs: action.payload, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
 
     case "ADD_RUNG": {
@@ -201,9 +259,8 @@ function reducer(state, action) {
       rungs.splice(idx + 1, 0, newRung);
       rungs.forEach((r, i) => (r.number = i));
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated, selectedRungId: newRung.id };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true, selectedRungId: newRung.id };
     }
 
     case "DELETE_RUNG": {
@@ -212,9 +269,8 @@ function reducer(state, action) {
       if (rungs.length === 0) rungs = [createDefaultRung(0)];
       rungs.forEach((r, i) => (r.number = i));
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated, selectedRungId: null, selectedElementId: null };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true, selectedRungId: null, selectedElementId: null };
     }
 
     case "MOVE_RUNG": {
@@ -228,10 +284,11 @@ function reducer(state, action) {
       [rungs[idx], rungs[newIdx]] = [rungs[newIdx], rungs[idx]];
       rungs.forEach((r, i) => (r.number = i));
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
+
+    // ── Elements ──
 
     case "PLACE_ELEMENT": {
       if (!state.currentProject) return state;
@@ -244,11 +301,10 @@ function reducer(state, action) {
         return { ...r, cells: { ...r.cells, [key]: el } };
       });
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
+      const { projects, currentProject } = persistAndReturn(state, updated);
       const rung = rungs.find((r) => r.id === rungId);
       const key = `${row}-${col}`;
-      return { ...state, projects, currentProject: updated, selectedElementId: rung?.cells[key]?.id || null, selectedTool: null };
+      return { ...state, projects, currentProject, isDirty: true, selectedElementId: rung?.cells[key]?.id || null, selectedTool: null };
     }
 
     case "REMOVE_ELEMENT": {
@@ -261,9 +317,8 @@ function reducer(state, action) {
         return { ...r, cells: newCells };
       });
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated, selectedElementId: null };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true, selectedElementId: null };
     }
 
     case "UPDATE_ELEMENT": {
@@ -276,9 +331,8 @@ function reducer(state, action) {
         return { ...r, cells: { ...r.cells, [cellKey]: { ...el, ...changes } } };
       });
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
 
     case "UPDATE_RUNG_COMMENT": {
@@ -288,9 +342,8 @@ function reducer(state, action) {
         r.id === rungId ? { ...r, comment } : r
       );
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
 
     case "ADD_BRANCH": {
@@ -306,10 +359,11 @@ function reducer(state, action) {
         };
       });
       const updated = { ...state.currentProject, rungs, updatedAt: Date.now() };
-      const projects = state.projects.map((p) => (p.id === updated.id ? updated : p));
-      saveProjects(projects);
-      return { ...state, projects, currentProject: updated };
+      const { projects, currentProject } = persistAndReturn(state, updated);
+      return { ...state, projects, currentProject, isDirty: true };
     }
+
+    // ── Selection / UI ──
 
     case "SELECT_TOOL":
       return { ...state, selectedTool: action.payload, selectedElementId: null };
@@ -319,6 +373,8 @@ function reducer(state, action) {
 
     case "SELECT_RUNG":
       return { ...state, selectedRungId: action.payload };
+
+    // ── Simulation ──
 
     case "SET_SIM_MODE":
       return { ...state, simMode: action.payload };
@@ -348,6 +404,8 @@ function reducer(state, action) {
       return { ...state, simState: { ...state.simState, registers } };
     }
 
+    // ── Errors / Console ──
+
     case "SET_ERRORS":
       return { ...state, errors: action.payload };
 
@@ -360,19 +418,27 @@ function reducer(state, action) {
     case "CLEAR_CONSOLE":
       return { ...state, consoleMessages: [] };
 
+    // ── Import ──
+
     case "IMPORT_PROJECT": {
-      const proj = action.payload;
-      proj.id = genId();
+      const proj = migrateProject(action.payload);
+      proj.id = genId(); // always new id on import
       proj.updatedAt = Date.now();
+      proj.savedAt = Date.now();
       const projects = [...state.projects, proj];
-      saveProjects(projects);
-      return { ...state, projects, currentProject: proj };
+      saveAllProjects(projects);
+      addRecentProject(proj);
+      return { ...state, projects, currentProject: proj, isDirty: false };
     }
 
     default:
       return state;
   }
 }
+
+// ═══════════════════════════════════════
+// Provider
+// ═══════════════════════════════════════
 
 export function ProjectProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -385,6 +451,8 @@ export function ProjectProvider({ children }) {
       dispatch({ type: "OPEN_PROJECT", payload: lastId });
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Simulation controls ──
 
   const startSimulation = useCallback(() => {
     dispatch({ type: "SET_SIM_MODE", payload: "running" });
@@ -410,15 +478,28 @@ export function ProjectProvider({ children }) {
     dispatch({ type: "ADD_CONSOLE_MSG", payload: { type: "info", text: "Simulation paused." } });
   }, []);
 
+  // ── Save helpers ──
+
+  const saveProject = useCallback(() => {
+    dispatch({ type: "SAVE_PROJECT" });
+  }, []);
+
+  const saveProjectAs = useCallback((name, description) => {
+    dispatch({ type: "SAVE_PROJECT_AS", payload: { name, description } });
+  }, []);
+
   const value = {
     state,
     dispatch,
     startSimulation,
     stopSimulation,
     pauseSimulation,
+    saveProject,
+    saveProjectAs,
     simIntervalRef,
     ELEMENT_TYPES,
     NUM_COLS,
+    BOARD_TARGETS,
     createDefaultProject,
     createElement,
     getDefaultAddress,
@@ -433,3 +514,6 @@ export function useProject() {
   if (!ctx) throw new Error("useProject must be inside ProjectProvider");
   return ctx;
 }
+
+// Re-export schema utilities for convenience
+export { validateProjectSchema, toExportJSON, CURRENT_SCHEMA_VERSION } from "@/lib/projectSchema";
