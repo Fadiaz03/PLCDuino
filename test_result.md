@@ -253,6 +253,30 @@ frontend:
           agent: "main"
           comment: "Ctrl+S saves, Ctrl+Shift+S opens Save As dialog."
 
+  - task: "Upgraded Code Generator (v2) — realistic Arduino sketch from ladder data"
+    implemented: true
+    working: true
+    file: "frontend/src/lib/codeGenerator.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Full rewrite with intermediate analysis, board-aware pin mapping, ASCII rung diagrams, PLCTimer/PLCCounter struct usage, TODO markers. Three outputs: main sketch, runtime header, notes."
+
+  - task: "Multi-tab Code Preview (Sketch | Runtime | Notes)"
+    implemented: true
+    working: true
+    file: "frontend/src/components/editor/BottomPanel.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Three sub-tabs in Code Preview with filename display, Copy and Download actions per tab. Each generates from project data. Verified via screenshots."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"

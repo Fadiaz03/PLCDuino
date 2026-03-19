@@ -332,6 +332,95 @@
   padding: 8px;
   background: #F8FAFC;
   border: 1px solid var(--plc-border-light);
+  overflow: auto;
+  flex: 1;
+  margin: 0;
+}
+
+/* Code panel layout */
+.code-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+}
+
+/* Sub-tab bar */
+.code-subtab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--plc-border-light);
+  background: #F9FAFB;
+  flex-shrink: 0;
+  min-height: 28px;
+}
+
+.code-subtabs {
+  display: flex;
+  gap: 0;
+}
+
+.code-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--plc-text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.code-subtab:hover {
+  color: var(--plc-text);
+  background: #F3F4F6;
+}
+
+.code-subtab.active {
+  color: var(--plc-blue);
+  border-bottom-color: var(--plc-blue);
+}
+
+/* Code actions bar */
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-filename {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #9CA3AF;
+  padding-right: 6px;
+  border-right: 1px solid #E5E7EB;
+}
+
+.code-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--plc-blue);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.code-action-btn:hover {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
 }
 
 /* Console messages */

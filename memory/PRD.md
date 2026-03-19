@@ -70,6 +70,20 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - [x] Import validates schema before accepting, shows error banner for invalid files
 - [x] toExportJSON() strips internal IDs for clean export
 
+### Code Generator Phase (2026-03-19)
+- [x] Full codeGenerator.js rewrite with intermediate analysis (IR) layer
+- [x] Board-aware pin mapping (Uno, Mega, Nano, Leonardo)
+- [x] ASCII rung diagram comments in generated code
+- [x] PLCTimer / PLCCounter struct-based runtime (millis()-based)
+- [x] Proper setup() with Serial.begin, pinMode
+- [x] Proper loop() with READ INPUTS, LADDER LOGIC, WRITE OUTPUTS sections
+- [x] All 8 instruction types generate correct C++ (NO, NC, COIL, SET, RESET, KEEP, TIMER, COUNTER)
+- [x] TODO markers for unsupported features (KEEP edge detection, analog ops)
+- [x] Three-output architecture: main sketch (.ino), runtime header (.h), notes (.txt)
+- [x] Multi-tab Code Preview: Sketch | Runtime | Notes sub-tabs
+- [x] Per-tab filename display, Copy to clipboard, Download file
+- [x] generateNotes() with address summary, pin assignments, rung summary, instruction coverage, limitations
+
 ### Technical Stack
 - React 19 + React Router
 - Tailwind CSS + Shadcn UI components
