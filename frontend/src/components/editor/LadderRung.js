@@ -17,54 +17,62 @@ export const LadderRung = ({
   const baseY = position.y + config.RUNG_HEIGHT / 2;
   const isSelected = selectedRungId === rung.id;
 
-  // Calculate wire color based on energization
-  const wireColor = isSimulating && rungEnergized ? "#00CC00" : "#333333";
-  const wireStroke = isSimulating && rungEnergized ? 2.5 : 2;
+  const wireColor = isSimulating && rungEnergized ? "#00CC00" : "#1a1a1a";
+  const wireStroke = isSimulating && rungEnergized ? 3 : 2.5;
 
   return (
     <g data-testid={`rung-${rung.number}`}>
-      {/* Rung selection highlight */}
+      {/* Rung selection — left edge bar, not a card */}
       {isSelected && (
         <rect
           x={0}
-          y={position.y}
-          width={rightRailX + 30}
-          height={position.height}
-          fill="rgba(37, 99, 235, 0.03)"
-          stroke="rgba(37, 99, 235, 0.15)"
-          strokeWidth="1"
-          strokeDasharray="4 2"
+          y={position.y + 2}
+          width={4}
+          height={position.height - 4}
+          fill="#3B82F6"
+          rx="1"
         />
       )}
 
-      {/* Rung number */}
+      {/* Rung number badge */}
+      <rect
+        x={2}
+        y={baseY - 8}
+        width={42}
+        height={16}
+        fill={isSelected ? "#EFF6FF" : "#F9FAFB"}
+        stroke={isSelected ? "#3B82F6" : "#E5E7EB"}
+        strokeWidth="1"
+        rx="2"
+      />
       <text
-        x={8}
+        x={23}
         y={baseY + 4}
-        fontSize="10"
+        textAnchor="middle"
+        fontSize="11"
         fontFamily="'JetBrains Mono', monospace"
-        fontWeight="500"
-        fill="#9CA3AF"
+        fontWeight="600"
+        fill={isSelected ? "#2563EB" : "#6B7280"}
         data-testid={`rung-number-${rung.number}`}
       >
         {String(rung.number).padStart(3, "0")}
       </text>
 
-      {/* Rung comment */}
+      {/* Rung comment above the rung */}
       {rung.comment && (
         <text
-          x={LEFT_RAIL_X + 10}
+          x={LEFT_RAIL_X + 8}
           y={position.y + 12}
-          fontSize="9"
+          fontSize="10"
           fontFamily="'Inter', sans-serif"
-          fill="#9CA3AF"
+          fill="#6B7280"
           fontStyle="italic"
         >
           // {rung.comment}
         </text>
       )}
 
-      {/* Main horizontal wire (row 0) */}
+      {/* ── Main horizontal wire (row 0) ── */}
       <line
         x1={LEFT_RAIL_X}
         y1={baseY}
@@ -74,7 +82,7 @@ export const LadderRung = ({
         strokeWidth={wireStroke}
       />
 
-      {/* Branch horizontal wires */}
+      {/* ── Branch wires and vertical connectors ── */}
       {(rung.branchConnections || []).map((branch, bi) => {
         const branchY = baseY + branch.branchRow * BRANCH_HEIGHT;
         const startX = LEFT_RAIL_X + branch.startCol * COL_WIDTH;
@@ -108,14 +116,16 @@ export const LadderRung = ({
               stroke={wireColor}
               strokeWidth={wireStroke}
             />
-            {/* Junction dots */}
-            <circle cx={startX} cy={baseY} r={3} fill={wireColor} />
-            <circle cx={endX} cy={baseY} r={3} fill={wireColor} />
+            {/* Junction nodes — solid filled circles */}
+            <circle cx={startX} cy={baseY} r={4} fill={wireColor} />
+            <circle cx={endX} cy={baseY} r={4} fill={wireColor} />
+            <circle cx={startX} cy={branchY} r={3} fill={wireColor} />
+            <circle cx={endX} cy={branchY} r={3} fill={wireColor} />
           </g>
         );
       })}
 
-      {/* Cells - Main row (row 0) */}
+      {/* ── Cells — Main row (row 0) ── */}
       {Array.from({ length: NUM_COLS }).map((_, col) => {
         const cx = LEFT_RAIL_X + col * COL_WIDTH + COL_WIDTH / 2;
         const cy = baseY;
@@ -142,41 +152,27 @@ export const LadderRung = ({
                 testId={`cell-${rung.number}-0-${col}`}
               />
             ) : (
-              /* Empty cell - clickable area */
-              <g>
-                <rect
-                  x={cx - COL_WIDTH / 2 + 2}
-                  y={cy - 20}
-                  width={COL_WIDTH - 4}
-                  height={40}
-                  fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.06)" : "transparent"}
-                  stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.25)" : "transparent"}
-                  strokeWidth="1"
-                  strokeDasharray={selectedTool && canPlace ? "4 3" : "none"}
-                  rx="2"
-                  style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
-                  onClick={() => onCellClick(rung.id, col, 0)}
-                  data-testid={`cell-${rung.number}-0-${col}`}
-                />
-                {selectedTool && canPlace && (
-                  <text
-                    x={cx}
-                    y={cy + 3}
-                    textAnchor="middle"
-                    fontSize="16"
-                    fill="rgba(37, 99, 235, 0.3)"
-                    style={{ pointerEvents: "none" }}
-                  >
-                    +
-                  </text>
-                )}
-              </g>
+              /* Empty cell — subtle placement target */
+              <rect
+                x={cx - COL_WIDTH / 2 + 4}
+                y={cy - 18}
+                width={COL_WIDTH - 8}
+                height={36}
+                fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.04)" : "transparent"}
+                stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.18)" : "transparent"}
+                strokeWidth="1"
+                strokeDasharray={selectedTool && canPlace ? "5 4" : "none"}
+                rx="1"
+                style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
+                onClick={() => onCellClick(rung.id, col, 0)}
+                data-testid={`cell-${rung.number}-0-${col}`}
+              />
             )}
           </g>
         );
       })}
 
-      {/* Cells - Branch rows */}
+      {/* ── Cells — Branch rows ── */}
       {(rung.branchConnections || []).map((branch) => {
         const branchY = baseY + branch.branchRow * BRANCH_HEIGHT;
         return Array.from({ length: branch.endCol - branch.startCol + 1 }).map((_, i) => {
@@ -206,34 +202,20 @@ export const LadderRung = ({
                   testId={`cell-${rung.number}-${branch.branchRow}-${col}`}
                 />
               ) : (
-                <g>
-                  <rect
-                    x={cx - COL_WIDTH / 2 + 2}
-                    y={cy - 20}
-                    width={COL_WIDTH - 4}
-                    height={40}
-                    fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.06)" : "transparent"}
-                    stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.25)" : "transparent"}
-                    strokeWidth="1"
-                    strokeDasharray={selectedTool && canPlace ? "4 3" : "none"}
-                    rx="2"
-                    style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
-                    onClick={() => onCellClick(rung.id, col, branch.branchRow)}
-                    data-testid={`cell-${rung.number}-${branch.branchRow}-${col}`}
-                  />
-                  {selectedTool && canPlace && (
-                    <text
-                      x={cx}
-                      y={cy + 3}
-                      textAnchor="middle"
-                      fontSize="16"
-                      fill="rgba(37, 99, 235, 0.3)"
-                      style={{ pointerEvents: "none" }}
-                    >
-                      +
-                    </text>
-                  )}
-                </g>
+                <rect
+                  x={cx - COL_WIDTH / 2 + 4}
+                  y={cy - 18}
+                  width={COL_WIDTH - 8}
+                  height={36}
+                  fill={selectedTool && canPlace ? "rgba(37, 99, 235, 0.04)" : "transparent"}
+                  stroke={selectedTool && canPlace ? "rgba(37, 99, 235, 0.18)" : "transparent"}
+                  strokeWidth="1"
+                  strokeDasharray={selectedTool && canPlace ? "5 4" : "none"}
+                  rx="1"
+                  style={{ cursor: selectedTool && canPlace ? "crosshair" : "pointer" }}
+                  onClick={() => onCellClick(rung.id, col, branch.branchRow)}
+                  data-testid={`cell-${rung.number}-${branch.branchRow}-${col}`}
+                />
               )}
             </g>
           );

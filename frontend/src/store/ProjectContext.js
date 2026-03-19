@@ -29,13 +29,45 @@ function createDefaultRung(number) {
 }
 
 function createDefaultProject(name = "New Project") {
+  // Seed with example rungs so the editor never starts empty.
+  // Rung 0: X0 AND X1 → Y0  (series AND logic)
+  const rung0 = createDefaultRung(0);
+  rung0.comment = "Start button AND safety";
+  rung0.cells = {
+    "0-0": createElement("NO", "X0", 0, 0),
+    "0-1": createElement("NO", "X1", 1, 0),
+    "0-6": createElement("COIL", "Y0", 6, 0),
+  };
+
+  // Rung 1: X2 → Y1 with parallel branch X3 (OR logic)
+  const rung1 = createDefaultRung(1);
+  rung1.comment = "Motor control OR";
+  rung1.numBranches = 1;
+  rung1.branchConnections = [{ startCol: 0, endCol: 1, branchRow: 1 }];
+  rung1.cells = {
+    "0-0": createElement("NO", "X2", 0, 0),
+    "0-6": createElement("COIL", "Y1", 6, 0),
+    "1-0": createElement("NO", "X3", 0, 1),
+  };
+
+  // Rung 2: NC X0 → SET M0 (latch example)
+  const rung2 = createDefaultRung(2);
+  rung2.comment = "E-stop latch";
+  rung2.cells = {
+    "0-0": createElement("NC", "X0", 0, 0),
+    "0-6": createElement("SET", "M0", 6, 0),
+  };
+
+  // Rung 3: empty — ready for editing
+  const rung3 = createDefaultRung(3);
+
   return {
     id: genId(),
     name,
     description: "",
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    rungs: [createDefaultRung(0)],
+    rungs: [rung0, rung1, rung2, rung3],
   };
 }
 

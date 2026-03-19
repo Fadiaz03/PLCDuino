@@ -1,15 +1,21 @@
 // SVG Ladder Element Symbols
-// Renders NO, NC, COIL, SET, RESET, KEEP, TIMER, COUNTER
+// Contacts and coils sit directly ON the rung wire.
+// A white backing rect "breaks" the wire behind each symbol
+// so the symbol reads as an interruption in the circuit.
+
+const ADDR_FONT = "'JetBrains Mono', monospace";
+const LABEL_FONT = "'Inter', sans-serif";
+const HEAD_FONT = "'Barlow', sans-serif";
+const ADDR_COLOR = "#1D4ED8";
 
 function getElementColor(element, isSimulating, isEnergized, simState) {
-  if (!isSimulating) return "#333333";
-  if (!isEnergized) return "#333333";
+  if (!isSimulating) return "#1a1a1a";
+  if (!isEnergized) return "#1a1a1a";
 
   const addr = element.address;
   const prefix = addr?.charAt(0)?.toUpperCase();
   const type = element.type;
 
-  // Contacts: show green if the contact itself evaluates true
   if (type === "NO") {
     let val = false;
     if (prefix === "X") val = !!simState?.inputs?.[addr];
@@ -17,7 +23,7 @@ function getElementColor(element, isSimulating, isEnergized, simState) {
     else if (prefix === "M") val = !!simState?.memory?.[addr];
     else if (prefix === "T") val = !!simState?.timers?.[addr]?.done;
     else if (prefix === "C") val = !!simState?.counters?.[addr]?.done;
-    return val ? "#00CC00" : "#333333";
+    return val ? "#00CC00" : "#1a1a1a";
   }
   if (type === "NC") {
     let val = false;
@@ -26,67 +32,30 @@ function getElementColor(element, isSimulating, isEnergized, simState) {
     else if (prefix === "M") val = !!simState?.memory?.[addr];
     else if (prefix === "T") val = !!simState?.timers?.[addr]?.done;
     else if (prefix === "C") val = !!simState?.counters?.[addr]?.done;
-    return !val ? "#00CC00" : "#333333";
+    return !val ? "#00CC00" : "#1a1a1a";
   }
 
-  // Outputs: green if energized
-  return isEnergized ? "#00CC00" : "#333333";
+  return isEnergized ? "#00CC00" : "#1a1a1a";
 }
 
+/* ─── NO Contact ──  --|  |--  ─── */
 function ContactNO({ cx, cy, color, address, label }) {
-  const w = 16;
+  const w = 18; // half-gap between bars
+  const h = 15; // bar half-height
   return (
     <g>
+      {/* White backing to break the rung wire behind the gap */}
+      <rect x={cx - w} y={cy - 3} width={w * 2} height={6} fill="#FAFAFA" />
       {/* Left bar */}
-      <line x1={cx - w} y1={cy - 12} x2={cx - w} y2={cy + 12} stroke={color} strokeWidth="2.5" />
+      <line x1={cx - w} y1={cy - h} x2={cx - w} y2={cy + h} stroke={color} strokeWidth="3" />
       {/* Right bar */}
-      <line x1={cx + w} y1={cy - 12} x2={cx + w} y2={cy + 12} stroke={color} strokeWidth="2.5" />
-      {/* Address label */}
-      <text
-        x={cx}
-        y={cy - 16}
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="'JetBrains Mono', monospace"
-        fontWeight="600"
-        fill="#2563EB"
-      >
-        {address}
-      </text>
-      {/* Comment label */}
-      {label && (
-        <text x={cx} y={cy + 25} textAnchor="middle" fontSize="8" fontFamily="'Inter', sans-serif" fill="#9CA3AF">
-          {label}
-        </text>
-      )}
-    </g>
-  );
-}
-
-function ContactNC({ cx, cy, color, address, label }) {
-  const w = 16;
-  return (
-    <g>
-      {/* Left bar */}
-      <line x1={cx - w} y1={cy - 12} x2={cx - w} y2={cy + 12} stroke={color} strokeWidth="2.5" />
-      {/* Right bar */}
-      <line x1={cx + w} y1={cy - 12} x2={cx + w} y2={cy + 12} stroke={color} strokeWidth="2.5" />
-      {/* Diagonal (closed) */}
-      <line x1={cx - w} y1={cy + 12} x2={cx + w} y2={cy - 12} stroke={color} strokeWidth="2" />
+      <line x1={cx + w} y1={cy - h} x2={cx + w} y2={cy + h} stroke={color} strokeWidth="3" />
       {/* Address */}
-      <text
-        x={cx}
-        y={cy - 16}
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="'JetBrains Mono', monospace"
-        fontWeight="600"
-        fill="#2563EB"
-      >
+      <text x={cx} y={cy - h - 5} textAnchor="middle" fontSize="13" fontFamily={ADDR_FONT} fontWeight="700" fill={ADDR_COLOR}>
         {address}
       </text>
       {label && (
-        <text x={cx} y={cy + 25} textAnchor="middle" fontSize="8" fontFamily="'Inter', sans-serif" fill="#9CA3AF">
+        <text x={cx} y={cy + h + 13} textAnchor="middle" fontSize="9" fontFamily={LABEL_FONT} fill="#6B7280">
           {label}
         </text>
       )}
@@ -94,52 +63,50 @@ function ContactNC({ cx, cy, color, address, label }) {
   );
 }
 
-function Coil({ cx, cy, color, address, label, letter = "" }) {
-  const r = 12;
+/* ─── NC Contact ──  --|/|--  ─── */
+function ContactNC({ cx, cy, color, address, label }) {
+  const w = 18;
+  const h = 15;
   return (
     <g>
+      <rect x={cx - w} y={cy - 3} width={w * 2} height={6} fill="#FAFAFA" />
+      <line x1={cx - w} y1={cy - h} x2={cx - w} y2={cy + h} stroke={color} strokeWidth="3" />
+      <line x1={cx + w} y1={cy - h} x2={cx + w} y2={cy + h} stroke={color} strokeWidth="3" />
+      {/* Diagonal slash */}
+      <line x1={cx - w + 2} y1={cy + h - 2} x2={cx + w - 2} y2={cy - h + 2} stroke={color} strokeWidth="2.5" />
+      <text x={cx} y={cy - h - 5} textAnchor="middle" fontSize="13" fontFamily={ADDR_FONT} fontWeight="700" fill={ADDR_COLOR}>
+        {address}
+      </text>
+      {label && (
+        <text x={cx} y={cy + h + 13} textAnchor="middle" fontSize="9" fontFamily={LABEL_FONT} fill="#6B7280">
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/* ─── Coil ──  --( )--  ─── */
+function Coil({ cx, cy, color, address, label, letter = "" }) {
+  const r = 14;
+  return (
+    <g>
+      {/* White backing to break the wire behind the coil */}
+      <rect x={cx - r} y={cy - 3} width={r * 2} height={6} fill="#FAFAFA" />
       {/* Left arc */}
-      <path
-        d={`M ${cx - r},${cy - r} A ${r},${r} 0 0,0 ${cx - r},${cy + r}`}
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-      />
+      <path d={`M ${cx - r},${cy - r} A ${r},${r} 0 0,0 ${cx - r},${cy + r}`} fill="none" stroke={color} strokeWidth="3" />
       {/* Right arc */}
-      <path
-        d={`M ${cx + r},${cy - r} A ${r},${r} 0 0,1 ${cx + r},${cy + r}`}
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-      />
-      {/* Letter inside */}
+      <path d={`M ${cx + r},${cy - r} A ${r},${r} 0 0,1 ${cx + r},${cy + r}`} fill="none" stroke={color} strokeWidth="3" />
       {letter && (
-        <text
-          x={cx}
-          y={cy + 4}
-          textAnchor="middle"
-          fontSize="11"
-          fontFamily="'Barlow', sans-serif"
-          fontWeight="700"
-          fill={color}
-        >
+        <text x={cx} y={cy + 5} textAnchor="middle" fontSize="13" fontFamily={HEAD_FONT} fontWeight="800" fill={color}>
           {letter}
         </text>
       )}
-      {/* Address label */}
-      <text
-        x={cx}
-        y={cy - 16}
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="'JetBrains Mono', monospace"
-        fontWeight="600"
-        fill="#2563EB"
-      >
+      <text x={cx} y={cy - r - 5} textAnchor="middle" fontSize="13" fontFamily={ADDR_FONT} fontWeight="700" fill={ADDR_COLOR}>
         {address}
       </text>
       {label && (
-        <text x={cx} y={cy + 25} textAnchor="middle" fontSize="8" fontFamily="'Inter', sans-serif" fill="#9CA3AF">
+        <text x={cx} y={cy + r + 13} textAnchor="middle" fontSize="9" fontFamily={LABEL_FONT} fill="#6B7280">
           {label}
         </text>
       )}
@@ -147,56 +114,28 @@ function Coil({ cx, cy, color, address, label, letter = "" }) {
   );
 }
 
+/* ─── Timer Block ──  --[TON]--  ─── */
 function TimerBlock({ cx, cy, color, address, label, params }) {
-  const w = 36;
-  const h = 28;
+  const w = 42;
+  const h = 34;
   return (
     <g>
-      <rect
-        x={cx - w / 2}
-        y={cy - h / 2}
-        width={w}
-        height={h}
-        fill="white"
-        stroke={color}
-        strokeWidth="2"
-        rx="1"
-      />
-      <text
-        x={cx}
-        y={cy - 2}
-        textAnchor="middle"
-        fontSize="10"
-        fontFamily="'Barlow', sans-serif"
-        fontWeight="700"
-        fill={color}
-      >
+      {/* White backing */}
+      <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} fill="white" stroke={color} strokeWidth="2.5" rx="1" />
+      {/* Wire stubs into block edges */}
+      <line x1={cx - w / 2 - 4} y1={cy} x2={cx - w / 2} y2={cy} stroke={color} strokeWidth="2.5" />
+      <line x1={cx + w / 2} y1={cy} x2={cx + w / 2 + 4} y2={cy} stroke={color} strokeWidth="2.5" />
+      <text x={cx} y={cy - 3} textAnchor="middle" fontSize="11" fontFamily={HEAD_FONT} fontWeight="800" fill={color}>
         TON
       </text>
-      <text
-        x={cx}
-        y={cy + 10}
-        textAnchor="middle"
-        fontSize="8"
-        fontFamily="'JetBrains Mono', monospace"
-        fill="#6B7280"
-      >
+      <text x={cx} y={cy + 11} textAnchor="middle" fontSize="9" fontFamily={ADDR_FONT} fill="#6B7280">
         PT:{params?.preset || 10}
       </text>
-      {/* Address */}
-      <text
-        x={cx}
-        y={cy - h / 2 - 6}
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="'JetBrains Mono', monospace"
-        fontWeight="600"
-        fill="#2563EB"
-      >
+      <text x={cx} y={cy - h / 2 - 6} textAnchor="middle" fontSize="13" fontFamily={ADDR_FONT} fontWeight="700" fill={ADDR_COLOR}>
         {address}
       </text>
       {label && (
-        <text x={cx} y={cy + h / 2 + 12} textAnchor="middle" fontSize="8" fontFamily="'Inter', sans-serif" fill="#9CA3AF">
+        <text x={cx} y={cy + h / 2 + 13} textAnchor="middle" fontSize="9" fontFamily={LABEL_FONT} fill="#6B7280">
           {label}
         </text>
       )}
@@ -204,56 +143,26 @@ function TimerBlock({ cx, cy, color, address, label, params }) {
   );
 }
 
+/* ─── Counter Block ──  --[CTU]--  ─── */
 function CounterBlock({ cx, cy, color, address, label, params }) {
-  const w = 36;
-  const h = 28;
+  const w = 42;
+  const h = 34;
   return (
     <g>
-      <rect
-        x={cx - w / 2}
-        y={cy - h / 2}
-        width={w}
-        height={h}
-        fill="white"
-        stroke={color}
-        strokeWidth="2"
-        rx="1"
-      />
-      <text
-        x={cx}
-        y={cy - 2}
-        textAnchor="middle"
-        fontSize="10"
-        fontFamily="'Barlow', sans-serif"
-        fontWeight="700"
-        fill={color}
-      >
+      <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} fill="white" stroke={color} strokeWidth="2.5" rx="1" />
+      <line x1={cx - w / 2 - 4} y1={cy} x2={cx - w / 2} y2={cy} stroke={color} strokeWidth="2.5" />
+      <line x1={cx + w / 2} y1={cy} x2={cx + w / 2 + 4} y2={cy} stroke={color} strokeWidth="2.5" />
+      <text x={cx} y={cy - 3} textAnchor="middle" fontSize="11" fontFamily={HEAD_FONT} fontWeight="800" fill={color}>
         CTU
       </text>
-      <text
-        x={cx}
-        y={cy + 10}
-        textAnchor="middle"
-        fontSize="8"
-        fontFamily="'JetBrains Mono', monospace"
-        fill="#6B7280"
-      >
+      <text x={cx} y={cy + 11} textAnchor="middle" fontSize="9" fontFamily={ADDR_FONT} fill="#6B7280">
         PV:{params?.preset || 10}
       </text>
-      {/* Address */}
-      <text
-        x={cx}
-        y={cy - h / 2 - 6}
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="'JetBrains Mono', monospace"
-        fontWeight="600"
-        fill="#2563EB"
-      >
+      <text x={cx} y={cy - h / 2 - 6} textAnchor="middle" fontSize="13" fontFamily={ADDR_FONT} fontWeight="700" fill={ADDR_COLOR}>
         {address}
       </text>
       {label && (
-        <text x={cx} y={cy + h / 2 + 12} textAnchor="middle" fontSize="8" fontFamily="'Inter', sans-serif" fill="#9CA3AF">
+        <text x={cx} y={cy + h / 2 + 13} textAnchor="middle" fontSize="9" fontFamily={LABEL_FONT} fill="#6B7280">
           {label}
         </text>
       )}
@@ -300,22 +209,17 @@ export const LadderElement = ({
   };
 
   return (
-    <g
-      onClick={onClick}
-      style={{ cursor: "pointer" }}
-      data-testid={testId}
-    >
-      {/* Selection highlight */}
+    <g onClick={onClick} style={{ cursor: "pointer" }} data-testid={testId}>
+      {/* Selection indicator — tight outline, not a card */}
       {isSelected && (
         <rect
-          x={cx - colWidth / 2 + 8}
-          y={cy - 20}
-          width={colWidth - 16}
-          height={40}
-          fill="rgba(37, 99, 235, 0.08)"
+          x={cx - 28}
+          y={cy - 22}
+          width={56}
+          height={44}
+          fill="none"
           stroke="#3B82F6"
-          strokeWidth="1.5"
-          strokeDasharray="4 2"
+          strokeWidth="2"
           rx="2"
         />
       )}

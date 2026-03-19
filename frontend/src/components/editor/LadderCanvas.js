@@ -4,12 +4,12 @@ import { useRef, useState, useCallback } from "react";
 
 const CONFIG = {
   LEFT_RAIL_X: 60,
-  COL_WIDTH: 120,
+  COL_WIDTH: 130,
   NUM_COLS: 7,
-  RUNG_HEIGHT: 80,
-  BRANCH_HEIGHT: 50,
-  TOP_MARGIN: 20,
-  RAIL_STROKE: 3,
+  RUNG_HEIGHT: 90,
+  BRANCH_HEIGHT: 60,
+  TOP_MARGIN: 35,
+  RAIL_STROKE: 6,
   RUNG_NUM_WIDTH: 50,
 };
 
@@ -98,47 +98,45 @@ export const LadderCanvas = ({ rungPower = {} }) => {
         viewBox={`0 0 ${canvasWidth} ${totalHeight}`}
         style={{ minWidth: canvasWidth * zoom, minHeight: totalHeight * zoom }}
       >
-        {/* Left Rail */}
-        <line
-          x1={CONFIG.LEFT_RAIL_X}
-          y1={CONFIG.TOP_MARGIN}
-          x2={CONFIG.LEFT_RAIL_X}
-          y2={totalHeight - 20}
-          stroke="#1a1a1a"
-          strokeWidth={CONFIG.RAIL_STROKE}
+        {/* Left Rail — bus bar */}
+        <rect
+          x={CONFIG.LEFT_RAIL_X - CONFIG.RAIL_STROKE / 2}
+          y={CONFIG.TOP_MARGIN - 4}
+          width={CONFIG.RAIL_STROKE}
+          height={totalHeight - CONFIG.TOP_MARGIN - 12}
+          fill="#111827"
           data-testid="left-rail"
         />
-        {/* Right Rail */}
-        <line
-          x1={rightRailX}
-          y1={CONFIG.TOP_MARGIN}
-          x2={rightRailX}
-          y2={totalHeight - 20}
-          stroke="#1a1a1a"
-          strokeWidth={CONFIG.RAIL_STROKE}
+        {/* Right Rail — bus bar */}
+        <rect
+          x={rightRailX - CONFIG.RAIL_STROKE / 2}
+          y={CONFIG.TOP_MARGIN - 4}
+          width={CONFIG.RAIL_STROKE}
+          height={totalHeight - CONFIG.TOP_MARGIN - 12}
+          fill="#111827"
           data-testid="right-rail"
         />
 
         {/* L+ and L- labels */}
         <text
           x={CONFIG.LEFT_RAIL_X}
-          y={CONFIG.TOP_MARGIN - 6}
+          y={CONFIG.TOP_MARGIN - 10}
           textAnchor="middle"
-          fontSize="10"
+          fontSize="12"
           fontFamily="'Barlow', sans-serif"
-          fontWeight="600"
-          fill="#6B7280"
+          fontWeight="700"
+          fill="#111827"
         >
           L+
         </text>
         <text
           x={rightRailX}
-          y={CONFIG.TOP_MARGIN - 6}
+          y={CONFIG.TOP_MARGIN - 10}
           textAnchor="middle"
-          fontSize="10"
+          fontSize="12"
           fontFamily="'Barlow', sans-serif"
-          fontWeight="600"
-          fill="#6B7280"
+          fontWeight="700"
+          fill="#111827"
         >
           L-
         </text>
