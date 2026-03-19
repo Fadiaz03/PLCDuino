@@ -180,6 +180,7 @@ export const LadderElement = ({
   isEnergized,
   simState,
   onClick,
+  onDoubleClick,
   testId,
 }) => {
   const color = getElementColor(element, isSimulating, isEnergized, simState);
@@ -209,7 +210,9 @@ export const LadderElement = ({
   };
 
   return (
-    <g onClick={onClick} style={{ cursor: "pointer" }} data-testid={testId}>
+    <g onClick={onClick} onDoubleClick={onDoubleClick} style={{ cursor: "pointer" }} data-testid={testId}>
+      {/* Invisible hit target — ensures clicks register anywhere inside the element area */}
+      <rect x={cx - 30} y={cy - 25} width={60} height={50} fill="transparent" />
       {/* Selection indicator — tight outline, not a card */}
       {isSelected && (
         <rect

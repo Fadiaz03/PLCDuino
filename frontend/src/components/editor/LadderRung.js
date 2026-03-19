@@ -6,6 +6,7 @@ export const LadderRung = ({
   position,
   rightRailX,
   onCellClick,
+  onDoubleClick,
   selectedElementId,
   selectedRungId,
   selectedTool,
@@ -149,6 +150,7 @@ export const LadderRung = ({
                 isEnergized={rungEnergized}
                 simState={simState}
                 onClick={() => onCellClick(rung.id, col, 0)}
+                onDoubleClick={() => onDoubleClick?.(rung.id, col, 0)}
                 testId={`cell-${rung.number}-0-${col}`}
               />
             ) : (
@@ -199,6 +201,7 @@ export const LadderRung = ({
                   isEnergized={rungEnergized}
                   simState={simState}
                   onClick={() => onCellClick(rung.id, col, branch.branchRow)}
+                  onDoubleClick={() => onDoubleClick?.(rung.id, col, branch.branchRow)}
                   testId={`cell-${rung.number}-${branch.branchRow}-${col}`}
                 />
               ) : (

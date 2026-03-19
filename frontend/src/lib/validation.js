@@ -1,14 +1,21 @@
 // PLCDuino Address and Rung Validation
 
 const ADDRESS_PATTERNS = {
-  X: { pattern: /^X(\d+)$/, label: "Digital Input", maxNum: 13 },
-  Y: { pattern: /^Y(\d+)$/, label: "Digital Output", maxNum: 13 },
-  A: { pattern: /^A(\d+)$/, label: "Analog Input", maxNum: 5 },
-  M: { pattern: /^M(\d+)$/, label: "Internal Relay", maxNum: 255 },
-  T: { pattern: /^T(\d+)$/, label: "Timer", maxNum: 31 },
-  C: { pattern: /^C(\d+)$/, label: "Counter", maxNum: 31 },
-  D: { pattern: /^D(\d+)$/, label: "Data Register", maxNum: 255 },
+  X: { pattern: /^X(\d+)$/, label: "Digital Input", maxNum: 13, range: "X0–X13", pin: "D2–D13" },
+  Y: { pattern: /^Y(\d+)$/, label: "Digital Output", maxNum: 13, range: "Y0–Y13", pin: "D10–D13, A0+" },
+  A: { pattern: /^A(\d+)$/, label: "Analog Input", maxNum: 5, range: "A0–A5", pin: "A0–A5" },
+  M: { pattern: /^M(\d+)$/, label: "Internal Relay", maxNum: 255, range: "M0–M255", pin: "Memory" },
+  T: { pattern: /^T(\d+)$/, label: "Timer", maxNum: 31, range: "T0–T31", pin: "Software" },
+  C: { pattern: /^C(\d+)$/, label: "Counter", maxNum: 31, range: "C0–C31", pin: "Software" },
+  D: { pattern: /^D(\d+)$/, label: "Data Register", maxNum: 255, range: "D0–D255", pin: "Memory" },
 };
+
+export const ADDRESS_REFERENCE = Object.entries(ADDRESS_PATTERNS).map(([prefix, r]) => ({
+  prefix,
+  label: r.label,
+  range: r.range,
+  pin: r.pin,
+}));
 
 export function validateAddress(address) {
   if (!address || typeof address !== "string") {
