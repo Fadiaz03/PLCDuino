@@ -6,6 +6,7 @@ import { LeftSidebar } from "@/components/editor/LeftSidebar";
 import { RightSidebar } from "@/components/editor/RightSidebar";
 import { BottomPanel } from "@/components/editor/BottomPanel";
 import { LadderCanvas } from "@/components/editor/LadderCanvas";
+import { UnsavedChangesGuard } from "@/components/editor/UnsavedChangesGuard";
 import { runScan } from "@/lib/simulationEngine";
 
 export default function EditorPage() {
@@ -104,6 +105,7 @@ export default function EditorPage() {
 
   return (
     <div className="editor-layout" data-testid="editor-page">
+      <UnsavedChangesGuard />
       <Toolbar onStep={handleStep} />
       <LeftSidebar />
       <LadderCanvas rungPower={rungPowerRef.current} />

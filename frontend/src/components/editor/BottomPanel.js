@@ -1,40 +1,73 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useProject } from "@/store/ProjectContext";
-import { generateCode } from "@/lib/codeGenerator";
+import { generateMainSketch, generateRuntimeHeader, generateNotes } from "@/lib/codeGenerator";
 import { validateProject } from "@/lib/validation";
 import { SimulatorPanel } from "@/components/editor/SimulatorPanel";
-import { Terminal, Activity, Code, AlertTriangle, Copy } from "lucide-react";
+import {
+  Terminal, Activity, Code, AlertTriangle,
+  Copy, Download, FileCode, BookOpen, FileText,
+} from "lucide-react";
 import { toast } from "sonner";
 
-const TABS = [
+const MAIN_TABS = [
   { id: "console", label: "Console", icon: Terminal },
   { id: "simulator", label: "Simulator", icon: Activity },
   { id: "code", label: "Code Preview", icon: Code },
   { id: "errors", label: "Errors", icon: AlertTriangle },
 ];
 
+const CODE_SUBTABS = [
+  { id: "sketch", label: "Sketch", icon: FileCode },
+  { id: "runtime", label: "Runtime", icon: FileText },
+  { id: "notes", label: "Notes", icon: BookOpen },
+];
+
 export const BottomPanel = () => {
   const [activeTab, setActiveTab] = useState("console");
+  const [codeSubTab, setCodeSubTab] = useState("sketch");
   const { state, dispatch } = useProject();
   const { currentProject, consoleMessages, simMode } = state;
 
-  const code = useMemo(() => generateCode(currentProject), [currentProject]);
+  // ── Generated code (memoized) ──
+  const sketch  = useMemo(() => generateMainSketch(currentProject),   [currentProject]);
+  const runtime = useMemo(() => generateRuntimeHeader(currentProject), [currentProject]);
+  const notes   = useMemo(() => generateNotes(currentProject),        [currentProject]);
+
   const validation = useMemo(() => validateProject(currentProject), [currentProject]);
+
+  const activeCode = codeSubTab === "sketch" ? sketch : codeSubTab === "runtime" ? runtime : notes;
+  const activeFilename = codeSubTab === "sketch"
+    ? `${(currentProject?.name || "project").replace(/\s+/g, "_")}.ino`
+    : codeSubTab === "runtime"
+    ? "plcduino_runtime.h"
+    : "notes.txt";
 
   // Auto-switch to simulator tab when simulation starts
   useEffect(() => {
     if (simMode === "running" || simMode === "paused") setActiveTab("simulator");
   }, [simMode]);
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(code);
-    toast.success("Code copied to clipboard");
-  };
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(activeCode);
+    toast.success(`Copied ${activeFilename}`);
+  }, [activeCode, activeFilename]);
+
+  const handleDownload = useCallback(() => {
+    const blob = new Blob([activeCode], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = activeFilename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Downloaded ${activeFilename}`);
+  }, [activeCode, activeFilename]);
 
   return (
     <div className="editor-bottom-panel" data-testid="bottom-panel">
+      {/* ── Main Tabs ── */}
       <div className="bottom-tabs">
-        {TABS.map((tab) => {
+        {MAIN_TABS.map((tab) => {
           const Icon = tab.icon;
           const errCount = tab.id === "errors" ? validation.errors.length : 0;
           return (
@@ -56,7 +89,10 @@ export const BottomPanel = () => {
         })}
       </div>
 
+      {/* ── Content ── */}
       <div className="bottom-content">
+
+        {/* Console */}
         {activeTab === "console" && (
           <div data-testid="console-content">
             {consoleMessages.length === 0 ? (
@@ -76,29 +112,63 @@ export const BottomPanel = () => {
           </div>
         )}
 
+        {/* Simulator */}
         {activeTab === "simulator" && <SimulatorPanel />}
 
+        {/* Code Preview — multi-tab */}
         {activeTab === "code" && (
-          <div data-testid="code-preview-content">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] text-gray-400 uppercase font-heading tracking-wider">
-                Arduino Sketch Preview
-              </span>
-              <button
-                onClick={handleCopyCode}
-                className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700"
-                data-testid="btn-copy-code"
-              >
-                <Copy size={12} />
-                Copy
-              </button>
+          <div className="code-panel" data-testid="code-preview-content">
+            {/* Sub-tab bar + actions */}
+            <div className="code-subtab-bar">
+              <div className="code-subtabs">
+                {CODE_SUBTABS.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      className={`code-subtab ${codeSubTab === tab.id ? "active" : ""}`}
+                      onClick={() => setCodeSubTab(tab.id)}
+                      data-testid={`code-subtab-${tab.id}`}
+                    >
+                      <Icon size={12} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="code-actions">
+                <span className="code-filename" data-testid="code-filename">
+                  {activeFilename}
+                </span>
+                <button
+                  onClick={handleCopy}
+                  className="code-action-btn"
+                  title="Copy to clipboard"
+                  data-testid="btn-copy-code"
+                >
+                  <Copy size={12} />
+                  <span>Copy</span>
+                </button>
+                <button
+                  onClick={handleDownload}
+                  className="code-action-btn"
+                  title={`Download ${activeFilename}`}
+                  data-testid="btn-download-code"
+                >
+                  <Download size={12} />
+                  <span>Save</span>
+                </button>
+              </div>
             </div>
+
+            {/* Code block */}
             <pre className="code-preview" data-testid="code-preview-block">
-              {code}
+              {activeCode}
             </pre>
           </div>
         )}
 
+        {/* Errors */}
         {activeTab === "errors" && (
           <div data-testid="errors-content">
             {validation.errors.length === 0 ? (

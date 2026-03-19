@@ -53,6 +53,50 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - [x] localStorage persistence with auto-save
 - [x] JSON project import/export
 
+### Persistence Phase (2026-03-19)
+- [x] Project schema v2 with schemaVersion, boardTarget, savedAt metadata
+- [x] Schema validation for imported JSON files (errors + warnings)
+- [x] Auto-migration from v1 (no schemaVersion) to v2 on load
+- [x] Clean persistence adapter (persistence.js) isolating localStorage
+- [x] isDirty tracking — explicit save model with auto-save safety net
+- [x] Save button (Ctrl+S) — updates savedAt, clears dirty flag
+- [x] Save As dialog (Ctrl+Shift+S) — creates independent copy
+- [x] Project Settings dialog — name, description, board target (Uno/Mega/Nano/Leonardo)
+- [x] Save status indicator (green SAVED / orange pulsing UNSAVED)
+- [x] Unsaved changes guard (beforeunload warning on browser close)
+- [x] Recent Projects strip on Welcome page with board badges
+- [x] Storage usage indicator (KB used)
+- [x] Export produces schema-clean .plcduino.json files
+- [x] Import validates schema before accepting, shows error banner for invalid files
+- [x] toExportJSON() strips internal IDs for clean export
+
+### Code Generator Phase (2026-03-19)
+- [x] Full codeGenerator.js rewrite with intermediate analysis (IR) layer
+- [x] Board-aware pin mapping (Uno, Mega, Nano, Leonardo)
+- [x] ASCII rung diagram comments in generated code
+- [x] PLCTimer / PLCCounter struct-based runtime (millis()-based)
+- [x] Proper setup() with Serial.begin, pinMode
+- [x] Proper loop() with READ INPUTS, LADDER LOGIC, WRITE OUTPUTS sections
+- [x] All 8 instruction types generate correct C++ (NO, NC, COIL, SET, RESET, KEEP, TIMER, COUNTER)
+- [x] TODO markers for unsupported features (KEEP edge detection, analog ops)
+- [x] Three-output architecture: main sketch (.ino), runtime header (.h), notes (.txt)
+- [x] Multi-tab Code Preview: Sketch | Runtime | Notes sub-tabs
+- [x] Per-tab filename display, Copy to clipboard, Download file
+- [x] generateNotes() with address summary, pin assignments, rung summary, instruction coverage, limitations
+
+### Compiler/Runtime Phase (2026-03-19)
+- [x] Compiler IR module (compilerIR.js) — typed nodes: AddressEntry, ConditionNode tree (AND/OR/CONTACT/TRUE), OutputInstr, CompiledRung, ScanCycle phases, Program
+- [x] Runtime Model (runtimeModel.js) — board pin layouts, address classification, pin resolution, timer/counter preset helpers
+- [x] Ladder Compiler (ladderCompiler.js) — project → IR transformation: address table builder, condition tree builder (series=AND, parallel=OR), output instruction compiler, scan phase builders
+- [x] Arduino Emitter (arduinoEmitter.js) — IR → C++ text: emitSketch, emitRuntimeHeader, emitDiagnostics (all purely functional)
+- [x] Pipeline entry (compiler/index.js) — compileProject(project) → { sketch, runtime, notes, program }
+- [x] codeGenerator.js rewired as thin wrapper over compiler pipeline with reference-equality cache
+- [x] All 8 MVP instructions have explicit IR translation: NO→CondContact, NC→CondContact(inv), COIL/SET/RESET/KEEP→OutputInstr, TIMER→TIMER_UPDATE, COUNTER→COUNTER_UPDATE
+- [x] Condition tree correctly models series (AND) and parallel branches (OR) with proper precedence
+- [x] Timer done bit / counter done bit resolved as .done property access in emitter
+- [x] Unsupported instructions produce OutputKind.UNSUPPORTED with TODO comments
+- [x] Diagnostics shows instruction translation table, scan cycle structure, address table with used addresses
+
 ### Technical Stack
 - React 19 + React Router
 - Tailwind CSS + Shadcn UI components
@@ -70,7 +114,6 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - Drag-and-drop element reordering within rungs
 - Multiple branch support per rung (nested branches)
 - Copy/paste rungs and elements
-- Project rename inline
 
 ### P2 - Nice to Have
 - Full compilable Arduino code generation
