@@ -84,6 +84,19 @@ Build PLCDuino - a desktop-style PLC ladder diagram editor for Arduino. Target u
 - [x] Per-tab filename display, Copy to clipboard, Download file
 - [x] generateNotes() with address summary, pin assignments, rung summary, instruction coverage, limitations
 
+### Compiler/Runtime Phase (2026-03-19)
+- [x] Compiler IR module (compilerIR.js) — typed nodes: AddressEntry, ConditionNode tree (AND/OR/CONTACT/TRUE), OutputInstr, CompiledRung, ScanCycle phases, Program
+- [x] Runtime Model (runtimeModel.js) — board pin layouts, address classification, pin resolution, timer/counter preset helpers
+- [x] Ladder Compiler (ladderCompiler.js) — project → IR transformation: address table builder, condition tree builder (series=AND, parallel=OR), output instruction compiler, scan phase builders
+- [x] Arduino Emitter (arduinoEmitter.js) — IR → C++ text: emitSketch, emitRuntimeHeader, emitDiagnostics (all purely functional)
+- [x] Pipeline entry (compiler/index.js) — compileProject(project) → { sketch, runtime, notes, program }
+- [x] codeGenerator.js rewired as thin wrapper over compiler pipeline with reference-equality cache
+- [x] All 8 MVP instructions have explicit IR translation: NO→CondContact, NC→CondContact(inv), COIL/SET/RESET/KEEP→OutputInstr, TIMER→TIMER_UPDATE, COUNTER→COUNTER_UPDATE
+- [x] Condition tree correctly models series (AND) and parallel branches (OR) with proper precedence
+- [x] Timer done bit / counter done bit resolved as .done property access in emitter
+- [x] Unsupported instructions produce OutputKind.UNSUPPORTED with TODO comments
+- [x] Diagnostics shows instruction translation table, scan cycle structure, address table with used addresses
+
 ### Technical Stack
 - React 19 + React Router
 - Tailwind CSS + Shadcn UI components
