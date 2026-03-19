@@ -1,34 +1,410 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* PLCDuino - Industrial Desktop Application Styles */
+
+/* Editor Layout */
+.editor-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  grid-template-rows: 40px 1fr 200px;
+  grid-template-areas:
+    "toolbar toolbar toolbar"
+    "left-sidebar canvas right-sidebar"
+    "left-sidebar bottom-panel bottom-panel";
+  height: 100vh;
+  overflow: hidden;
+  background: var(--plc-bg-app);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.editor-toolbar {
+  grid-area: toolbar;
+  background: var(--plc-bg-panel);
+  border-bottom: 1px solid var(--plc-border);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 2px;
+  z-index: 20;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.editor-left-sidebar {
+  grid-area: left-sidebar;
+  background: var(--plc-bg-panel);
+  border-right: 1px solid var(--plc-border);
+  overflow-y: auto;
+  z-index: 10;
 }
 
-.App-link {
-    color: #61dafb;
+.editor-canvas {
+  grid-area: canvas;
+  background: var(--plc-bg-canvas);
+  overflow: auto;
+  position: relative;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.editor-right-sidebar {
+  grid-area: right-sidebar;
+  background: var(--plc-bg-panel);
+  border-left: 1px solid var(--plc-border);
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.editor-bottom-panel {
+  grid-area: bottom-panel;
+  background: var(--plc-bg-panel);
+  border-top: 1px solid var(--plc-border);
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* Toolbar */
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 4px;
+}
+
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--plc-border);
+  margin: 0 6px;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--plc-text);
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.toolbar-btn:hover {
+  background: #E5E7EB;
+  border-color: var(--plc-border);
+}
+
+.toolbar-btn:active {
+  background: #D1D5DB;
+}
+
+.toolbar-btn.active {
+  background: #DBEAFE;
+  border-color: var(--plc-blue);
+  color: var(--plc-blue);
+}
+
+.toolbar-btn.sim-run {
+  color: var(--plc-green);
+}
+
+.toolbar-btn.sim-run:hover {
+  background: #DCFCE7;
+}
+
+.toolbar-btn.sim-stop {
+  color: var(--plc-error);
+}
+
+.toolbar-btn.sim-stop:hover {
+  background: #FEE2E2;
+}
+
+/* Sidebar panels */
+.sidebar-section {
+  border-bottom: 1px solid var(--plc-border-light);
+}
+
+.sidebar-header {
+  font-family: 'Barlow', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--plc-text-muted);
+  padding: 8px 12px 6px;
+  background: #F9FAFB;
+  border-bottom: 1px solid var(--plc-border-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.sidebar-header:hover {
+  background: #F3F4F6;
+}
+
+.sidebar-content {
+  padding: 6px 8px;
+}
+
+/* Toolbox items */
+.toolbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.toolbox-item:hover {
+  background: #F3F4F6;
+  border-color: var(--plc-border-light);
+}
+
+.toolbox-item.selected {
+  background: #DBEAFE;
+  border-color: var(--plc-blue);
+  color: var(--plc-blue);
+}
+
+.toolbox-icon {
+  width: 32px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Property panel */
+.property-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.property-label {
+  font-size: 11px;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 500;
+  color: var(--plc-text-muted);
+  width: 70px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.property-input {
+  flex: 1;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  border: 1px solid var(--plc-border);
+  background: white;
+  color: var(--plc-text);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.property-input:focus {
+  border-color: var(--plc-blue);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+}
+
+/* Ladder Canvas */
+.ladder-canvas-container {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background:
+    linear-gradient(var(--plc-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--plc-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-color: var(--plc-bg-canvas);
+}
+
+.ladder-cell-hover {
+  cursor: pointer;
+  transition: opacity 0.1s ease;
+}
+
+.ladder-cell-hover:hover {
+  opacity: 0.6;
+}
+
+/* Bottom panel tabs */
+.bottom-tabs {
+  display: flex;
+  height: 28px;
+  background: #F3F4F6;
+  border-bottom: 1px solid var(--plc-border);
+  padding: 0 4px;
+  gap: 0;
+}
+
+.bottom-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 500;
+  color: var(--plc-text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.1s ease, border-color 0.1s ease;
+}
+
+.bottom-tab:hover {
+  color: var(--plc-text);
+}
+
+.bottom-tab.active {
+  color: var(--plc-blue);
+  border-bottom-color: var(--plc-blue);
+  background: white;
+}
+
+.bottom-content {
+  height: calc(100% - 28px);
+  overflow-y: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+/* Code preview */
+.code-preview {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--plc-text);
+  white-space: pre;
+  padding: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--plc-border-light);
+}
+
+/* Console messages */
+.console-msg {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--plc-border-light);
+}
+
+.console-msg.error {
+  color: var(--plc-error);
+}
+
+.console-msg.warning {
+  color: var(--plc-warning);
+}
+
+.console-msg.info {
+  color: var(--plc-blue);
+}
+
+/* Simulator panel */
+.sim-io-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 4px;
+}
+
+.sim-io-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--plc-border-light);
+  background: white;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.sim-io-item.on {
+  background: #DCFCE7;
+  border-color: var(--plc-green);
+}
+
+.sim-io-item .io-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #D1D5DB;
+  margin-bottom: 2px;
+  transition: background-color 0.1s ease;
+}
+
+.sim-io-item.on .io-indicator {
+  background: var(--plc-green-active);
+  box-shadow: 0 0 6px rgba(0, 204, 0, 0.5);
+}
+
+/* Welcome page */
+.welcome-container {
+  min-height: 100vh;
+  background: var(--plc-bg-app);
+  padding: 40px;
+}
+
+.welcome-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.welcome-logo {
+  font-family: 'Barlow', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--plc-text);
+  letter-spacing: -0.02em;
+}
+
+.welcome-logo span {
+  color: var(--plc-green);
+}
+
+.project-card {
+  background: white;
+  border: 1px solid var(--plc-border);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.project-card:hover {
+  border-color: var(--plc-blue);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+}
+
+.project-card-new {
+  border-style: dashed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: var(--plc-text-muted);
+}
+
+.project-card-new:hover {
+  color: var(--plc-green);
+  border-color: var(--plc-green);
 }
